@@ -23,7 +23,7 @@ static constexpr long double function1(long double x)
 	return 2 * x;
 }
 
-static constexpr long double function2(long double x)
+static long double function2(long double x)
 {
 	return pow(x, 2);
 }
@@ -512,7 +512,7 @@ int main()
 		}
 	}
 	{
-		const function<long double(long double)> afunction = [](auto x)
+		const std::function<long double(long double)> afunction = [](auto x)
 		{ return x + 1; };
 
 		tables::options aoptions = {.headerrow = true};
@@ -527,7 +527,7 @@ int main()
 	// Output multiple functions as table
 	cout << "\nOutput multiple functions as table\n\n";
 	{
-		function<long double(long double)> functions[] = {function1, function2};
+		std::function<long double(long double)> functions[] = {function1, function2};
 
 		tables::options aoptions = {.headerrow = true};
 
@@ -539,7 +539,7 @@ int main()
 		}
 	}
 	{
-		function<long double(long double)> functions[] = {[](auto x)
+		std::function<long double(long double)> functions[] = {[](auto x)
 														  { return 2 * x; },
 														  [](auto x)
 														  { return pow(x, 2); }};

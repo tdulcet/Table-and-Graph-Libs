@@ -10,8 +10,8 @@
 #include <vector>
 #include <iterator>
 #include <numeric>
-#include <sys/ioctl.h>
-#include <unistd.h>
+#include <functional>
+#include "tglib_platform.hpp"
 #include <regex>
 
 #ifdef TGLIB_TABLES_NAMESPACE
@@ -88,7 +88,7 @@ namespace tables
 		if (mbstowcs(wcstring.data(), str.c_str(), length) == static_cast<size_t>(-1))
 			throw range_error("Error: mbstowcs failed. Invalid multibyte character.");
 
-		const int width = wcswidth(wcstring.c_str(), length);
+		const int width = tglib_platform::display_width(wcstring.c_str(), length);
 		if (width == -1)
 			throw range_error("Error: wcswidth failed. Nonprintable wide character.");
 
@@ -172,8 +172,7 @@ namespace tables
 			}
 		}
 
-		struct winsize w;
-		ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+		const auto w = tglib_platform::terminal_size();
 
 		size_t width = accumulate(columnwidth.cbegin(), columnwidth.cend(), 0ul);
 
@@ -238,7 +237,7 @@ namespace tables
 				{
 					const int apadding = (difference / 2);
 
-					strm << string(padding + apadding, ' ') << "\e[1m" << array[i][j] << "\e[22m" << string(padding + (difference - apadding), ' ');
+					strm << string(padding + apadding, ' ') << "\x1b[1m" << array[i][j] << "\x1b[22m" << string(padding + (difference - apadding), ' ');
 				}
 				else
 				{
@@ -431,7 +430,7 @@ namespace tables
 
 	// Convert one or more functions to array and output as table
 	template <typename T>
-	int functions(const long double xmin, const long double xmax, const long double xstep, const size_t numfunctions, function<T(T)> functions[], const options &aoptions = {})
+	int functions(const long double xmin, const long double xmax, const long double xstep, const size_t numfunctions, std::function<T(T)> functions[], const options &aoptions = {})
 	{
 		if (!numfunctions)
 			return 1;
@@ -497,7 +496,7 @@ namespace tables
 
 	// Convert single function to array and output as table
 	template <typename T>
-	int function(const long double xmin, const long double xmax, const long double xstep, const function<T(T)> &afunction, const options &aoptions = {})
+	int function(const long double xmin, const long double xmax, const long double xstep, const std::function<T(T)> &afunction, const options &aoptions = {})
 	{
 		std::function<T(T)> afunctions[] = {afunction};
 

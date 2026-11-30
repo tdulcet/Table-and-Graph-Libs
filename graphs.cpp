@@ -22,22 +22,22 @@ static constexpr long double function1(long double x)
 	return 2 * x;
 }
 
-static constexpr long double function2(long double x)
+static long double function2(long double x)
 {
 	return pow(x, 2);
 }
 
-static constexpr long double function3(long double x)
+static long double function3(long double x)
 {
 	return sin(x);
 }
 
-static constexpr long double function4(long double x)
+static long double function4(long double x)
 {
 	return cos(x);
 }
 
-static constexpr long double function5(long double x)
+static long double function5(long double x)
 {
 	return tan(x);
 }
@@ -218,7 +218,7 @@ int main()
 		}
 	}
 	{
-		const function<long double(long double)> afunction = [](auto x)
+		const std::function<long double(long double)> afunction = [](auto x)
 		{ return x + 1; };
 
 		graphs::options aoptions;
@@ -233,7 +233,7 @@ int main()
 	// Output multiple functions as graph
 	cout << "\nOutput multiple functions as graph\n\n";
 	{
-		function<long double(long double)> functions[] = {function1, function2};
+		std::function<long double(long double)> functions[] = {function1, function2};
 
 		graphs::options aoptions;
 
@@ -245,7 +245,7 @@ int main()
 		}
 	}
 	{
-		function<long double(long double)> functions[] = {[](auto x)
+		std::function<long double(long double)> functions[] = {[](auto x)
 														  { return 2 * x; },
 														  [](auto x)
 														  { return pow(x, 2); }};
@@ -265,7 +265,7 @@ int main()
 		const long double ymin = -4;
 		const long double ymax = 4;
 
-		function<long double(long double)> functions[] = {function3, function4, function5};
+		std::function<long double(long double)> functions[] = {function3, function4, function5};
 
 		graphs::options aoptions;
 		aoptions.axisunitslabel = false;
@@ -282,8 +282,8 @@ int main()
 
 		for (unsigned k = 10; k < 300; ++k)
 		{
-			cout << "\e[1;1H"
-				 << "\e[2J";
+			cout << "\x1b[1;1H"
+				 << "\x1b[2J";
 
 			graphs::functions(k, k, xmin, xmax, ymin, ymax, size(functions), functions, aoptions);
 
