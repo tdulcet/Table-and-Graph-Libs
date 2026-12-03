@@ -34,6 +34,18 @@ For command-line tools using these respective libraries, see the [Tables and Gra
 	* [Options](#options-1)
 * [Contributing](#contributing)
 
+## Windows and MSVC
+
+The C++20 CMake examples and compatibility test can be built with a current Visual Studio/MSVC toolchain:
+
+```powershell
+cmake -S . -B build -A x64
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+```
+
+When copying the headers into another project, include `tglib_platform.hpp` alongside `graphs.hpp` and/or `tables.hpp`. For MSVC source files include `/utf-8` and, when using the current CRT conversion functions, `_CRT_SECURE_NO_WARNINGS`; the standalone CMake examples set both. The graph and table output is UTF-8; configure your console for UTF-8 and use a font with the required Unicode glyphs. Terminal widths for complex grapheme clusters such as joined emoji may vary.
+
 ## Tables
 
 ### Usage
@@ -46,7 +58,7 @@ Compile with:
 * GCC: `g++ -std=c++20 -Wall -g -O3 tables.cpp -o tables`
 * Clang: `clang++ -std=c++20 -Wall -g -O3 tables.cpp -o tables`
 
-Other compilers should work as well, but are not (yet) tested.
+The project also provides a CMake build for MSVC on Windows.
 
 Run with: `./tables`
 
@@ -540,7 +552,7 @@ Compile with:
 * GCC: `g++ -std=c++20 -Wall -g -O3 graphs.cpp -o graphs`
 * Clang: `clang++ -std=c++20 -Wall -g -O3 graphs.cpp -o graphs`
 
-Other compilers should work as well, but are not (yet) tested.
+The project also provides a CMake build for MSVC on Windows.
 
 Run with: `./graphs`
 

@@ -14,10 +14,10 @@
 #include <vector>
 #include <iterator>
 #include <numeric>
+#include <numbers>
 #include <functional>
 #include <chrono>
-#include <sys/ioctl.h>
-#include <unistd.h>
+#include "tglib_platform.hpp"
 
 #ifdef TGLIB_GRAPHS_NAMESPACE
 namespace TGLIB_GRAPHS_NAMESPACE
@@ -206,7 +206,7 @@ namespace graphs
 		if (mbstowcs(wcstring.data(), str.c_str(), length) == static_cast<size_t>(-1))
 			throw range_error("Error: mbstowcs failed. Invalid multibyte character.");
 
-		const int width = wcswidth(wcstring.c_str(), length);
+		const int width = tglib_platform::display_width(wcstring.c_str(), length);
 		if (width == -1)
 			throw range_error("Error: wcswidth failed. Nonprintable wide character.");
 
@@ -447,7 +447,7 @@ namespace graphs
 	{
 		ostringstream strm;
 
-		strm << "\e[" << int(colors[color]) << "m";
+		strm << "\x1b[" << int(colors[color]) << "m";
 
 		return strm.str();
 	}
@@ -471,8 +471,7 @@ namespace graphs
 		if (!width)
 			return 1;
 
-		struct winsize w;
-		ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+		const auto w = tglib_platform::terminal_size();
 
 		const auto [ai, aj] = densities[type];
 
@@ -820,8 +819,7 @@ namespace graphs
 
 		const color_type color = aoptions.color;
 
-		struct winsize w;
-		ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+		const auto w = tglib_platform::terminal_size();
 
 		if (!height)
 			height = w.ws_row;
@@ -943,8 +941,7 @@ namespace graphs
 
 		const color_type color = aoptions.color;
 
-		struct winsize w;
-		ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+		const auto w = tglib_platform::terminal_size();
 
 		if (!height)
 			height = w.ws_row;
@@ -1074,15 +1071,14 @@ namespace graphs
 
 	// Convert one or more functions to graph and output
 	template <typename T>
-	int functions(size_t height, size_t width, const long double xmin, const long double xmax, const long double ymin, const long double ymax, const size_t numfunctions, function<T(T)> functions[], const options &aoptions = {})
+	int functions(size_t height, size_t width, const long double xmin, const long double xmax, const long double ymin, const long double ymax, const size_t numfunctions, std::function<T(T)> functions[], const options &aoptions = {})
 	{
 		const color_type color = aoptions.color;
 
 		if (!numfunctions)
 			return 1;
 
-		struct winsize w;
-		ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+		const auto w = tglib_platform::terminal_size();
 
 		if (!height)
 			height = w.ws_row;
@@ -1162,7 +1158,7 @@ namespace graphs
 
 	// Convert single function to function array and output
 	template <typename T>
-	int function(size_t height, size_t width, const long double xmin, const long double xmax, const long double ymin, const long double ymax, const function<T(T)> &afunction, const options &aoptions = {})
+	int function(size_t height, size_t width, const long double xmin, const long double xmax, const long double ymin, const long double ymax, const std::function<T(T)> &afunction, const options &aoptions = {})
 	{
 		std::function<T(T)> afunctions[] = {afunction};
 

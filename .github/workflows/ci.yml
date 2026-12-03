@@ -43,6 +43,18 @@ jobs:
       if: ${{ matrix.cxx == 'clang++' }}
       run: clang-tidy -checks='bugprone-*,-bugprone-easily-swappable-parameters,cert-*,clang-analyzer-*,misc-*,-misc-no-recursion,modernize-*,-modernize-use-trailing-return-type,performance-*,portability-*,readability-const-return-type,readability-container-*,readability-duplicate-include,readability-else-after-return,readability-make-member-function-cons,readability-non-const-parameter,readability-redundant-*,readability-simplify-*,readability-string-compare,readability-use-*' -header-filter='.*' *.cpp -- -Wall -O3 -std=c++20
 
+  Windows:
+    name: Windows MSVC C++20
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Configure
+      run: cmake -S . -B build -A x64
+    - name: Build examples and tests
+      run: cmake --build build --config Debug
+    - name: Run compatibility tests
+      run: ctest --test-dir build -C Debug --output-on-failure
+
   Pylint:
     name: Pylint
 
